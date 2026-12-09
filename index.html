@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="Portal Manga — jelajahi manga populer, trending, dan per genre, lengkap dengan rating dan sinopsis. Data otomatis dari API publik." />
+<link rel="icon" href="data:," />
+<title>Portal Manga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blue:#2563eb; --blue-dark:#1d4ed8; --blue-deep:#0b2a6b; --sky:#eaf2ff; --sky2:#dbeafe;
+    --ink:#0f1e3d; --muted:#5b6b8c; --line:#e2eaf7; --bg:#f7faff; --card:#ffffff;
+    --green:#059669; --amber:#f59e0b; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select{font:inherit}
+  button{cursor:pointer}
+  a{color:var(--blue)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .header-in{display:flex;align-items:center;gap:14px;padding:12px 0}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-height:40px}
+  .brand-mark{
+    width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--blue),var(--blue-deep));color:#fff;
+  }
+  .brand b{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .brand b span{color:var(--blue)}
+  .brand small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+  .header-spacer{flex:1}
+  .btn-refresh{
+    display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 16px;
+    border:1px solid var(--sky2);border-radius:999px;background:#fff;color:var(--blue-dark);
+    font-weight:700;font-size:14px;
+  }
+  .btn-refresh:hover{background:var(--sky)}
+  .btn-refresh svg{transition:transform .5s}
+  .btn-refresh.spinning svg{transform:rotate(360deg)}
+
+  /* ---------- Hero + search ---------- */
+  .hero{
+    background:linear-gradient(150deg,#1e40af 0%,var(--blue) 55%,#38bdf8 130%);
+    color:#fff;padding:38px 0 34px;
+  }
+  .hero h1{margin:0 0 8px;font-size:clamp(26px,4.6vw,40px);font-weight:800;letter-spacing:-.025em;line-height:1.12}
+  .hero p{margin:0 0 22px;color:#dbeafe;font-size:15px;max-width:560px;line-height:1.55}
+  .searchbar{
+    display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;
+    padding:6px 6px 6px 18px;max-width:640px;box-shadow:0 12px 32px rgba(11,42,107,.28);
+  }
+  .searchbar svg{flex:none;color:var(--muted)}
+  .searchbar input{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);
+    font-size:16px;font-weight:600;min-height:40px;
+  }
+  .searchbar input::placeholder{color:#93a5c4;font-weight:500}
+  .search-clear{
+    flex:none;width:36px;height:36px;border:0;border-radius:50%;background:var(--sky);
+    color:var(--blue-dark);font-size:17px;line-height:1;display:none;place-items:center;
+  }
+  .search-clear.show{display:grid}
+  .search-go{
+    flex:none;min-height:44px;padding:0 24px;border:0;border-radius:999px;
+    background:var(--blue);color:#fff;font-weight:800;font-size:15px;
+  }
+  .search-go:hover{background:var(--blue-dark)}
+  .hero-hints{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#bfdbfe}
+  .hint-chip{
+    min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);
+    background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:13px;
+  }
+  .hint-chip:hover{background:rgba(255,255,255,.25)}
+
+  /* ---------- Chips kategori ---------- */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:20px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--sky2);
+    background:#fff;color:var(--muted);font-weight:700;font-size:14px;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--blue);color:var(--blue-dark)}
+  .chip.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 4px}
+  .toolbar h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
+  .result-info{color:var(--muted);font-size:13.5px;font-weight:600}
+  .toolbar .spacer{flex:1}
+  .sortbox{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--muted)}
+  .sortbox select{
+    min-height:40px;padding:0 12px;border:1px solid var(--sky2);border-radius:12px;
+    background:#fff;color:var(--ink);font-weight:700;font-size:14px;
+  }
+  .sortbox select:disabled{opacity:.45}
+
+  /* ---------- Sorotan ---------- */
+  .featured{
+    margin-top:18px;border-radius:22px;overflow:hidden;position:relative;background:var(--blue-deep);
+    display:none;text-align:left;width:100%;border:0;padding:0;color:#fff;
+  }
+  .featured.show{display:block}
+  .featured img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+  .featured .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,24,64,.92) 0%,rgba(6,24,64,.62) 55%,rgba(6,24,64,.15) 100%)}
+  .featured-in{position:relative;display:flex;gap:20px;align-items:center;padding:26px}
+  .featured img.poster{width:118px;aspect-ratio:5/7;object-fit:cover;border-radius:12px;flex:none;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .featured .tag{
+    display:inline-block;background:var(--amber);color:#451a03;font-size:11.5px;font-weight:800;
+    letter-spacing:.06em;padding:4px 10px;border-radius:999px;margin-bottom:10px;
+  }
+  .featured h3{margin:0 0 8px;font-size:clamp(22px,3.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .featured .meta{color:#bfdbfe;font-weight:700;font-size:14px;margin-bottom:10px}
+  .featured .syn{
+    margin:0;color:#e0ecff;font-size:14.5px;line-height:1.6;max-width:620px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+
+  /* ---------- Grid kartu ---------- */
+  .grid{
+    display:grid;gap:18px;padding:20px 0 8px;
+    grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+  }
+  @media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))}}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column;width:100%;
+    transition:transform .18s,box-shadow .18s,border-color .18s;color:var(--ink);
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(37,99,235,.14);border-color:var(--sky2)}
+  .card .thumb{position:relative;aspect-ratio:5/7;background:var(--sky);overflow:hidden}
+  .card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .badge-status{
+    position:absolute;top:9px;left:9px;font-size:11px;font-weight:800;letter-spacing:.03em;
+    padding:4px 9px;border-radius:999px;color:#fff;background:rgba(15,30,61,.72);backdrop-filter:blur(4px);
+  }
+  .badge-status.ongoing{background:var(--green)}
+  .badge-type{
+    position:absolute;top:9px;right:9px;font-size:11px;font-weight:800;letter-spacing:.03em;
+    padding:4px 9px;border-radius:999px;color:var(--blue-dark);background:rgba(255,255,255,.92);
+  }
+  .card-body{padding:12px 13px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card h3{
+    margin:0;font-size:15px;font-weight:800;line-height:1.32;letter-spacing:-.01em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .card .sub{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .row{margin-top:auto;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+  .rating{color:#b45309;display:inline-flex;align-items:center;gap:4px}
+  .rating svg{color:var(--amber)}
+  .chapters{color:var(--muted);font-weight:600}
+  .genres{display:flex;flex-wrap:wrap;gap:5px}
+  .genres span{
+    font-size:11px;font-weight:700;color:var(--blue-dark);background:var(--sky);
+    padding:3px 8px;border-radius:999px;
+  }
+
+  /* ---------- Status / skeleton ---------- */
+  .state{padding:56px 20px;text-align:center;color:var(--muted)}
+  .state h3{color:var(--ink);margin:0 0 8px;font-size:19px;font-weight:800}
+  .state p{margin:0 auto 18px;max-width:420px;line-height:1.6;font-size:14.5px}
+  .btn-primary{
+    min-height:46px;padding:0 26px;border:0;border-radius:999px;background:var(--blue);
+    color:#fff;font-weight:800;font-size:15px;
+  }
+  .btn-primary:hover{background:var(--blue-dark)}
+  .skeleton{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#fff}
+  .skeleton .sk-thumb{aspect-ratio:5/7;background:linear-gradient(100deg,var(--sky) 40%,#f4f8ff 50%,var(--sky) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+  .skeleton .sk-line{height:13px;margin:14px 13px 0;border-radius:6px;background:var(--sky)}
+  .skeleton .sk-line.short{width:55%;margin-bottom:16px}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  @media(prefers-reduced-motion:reduce){.skeleton .sk-thumb{animation:none}.card{transition:none}}
+
+  .loadmore{display:flex;justify-content:center;padding:22px 0 34px}
+  .btn-more{
+    min-height:48px;padding:0 34px;border-radius:999px;border:1.5px solid var(--blue);
+    background:#fff;color:var(--blue-dark);font-weight:800;font-size:15px;
+  }
+  .btn-more:hover{background:var(--sky)}
+  .btn-more:disabled{opacity:.55;cursor:wait}
+
+  /* ---------- Modal detail ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:60;background:rgba(8,22,52,.62);backdrop-filter:blur(3px);
+    display:none;align-items:flex-end;justify-content:center;padding:0;
+  }
+  .overlay.open{display:flex}
+  @media(min-width:700px){.overlay{align-items:center;padding:24px}}
+  .sheet{
+    background:#fff;width:100%;max-width:760px;max-height:92dvh;overflow-y:auto;
+    border-radius:24px 24px 0 0;position:relative;
+  }
+  @media(min-width:700px){.sheet{border-radius:24px}}
+  .sheet-banner{position:relative;height:170px;background:var(--blue-deep);overflow:hidden}
+  .sheet-banner img{width:100%;height:100%;object-fit:cover;opacity:.75}
+  .sheet-banner .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,64,.05),rgba(6,24,64,.55))}
+  .sheet-close{
+    position:absolute;top:14px;right:14px;width:40px;height:40px;border:0;border-radius:50%;
+    background:rgba(255,255,255,.94);color:var(--ink);font-size:18px;display:grid;place-items:center;z-index:2;
+  }
+  .sheet-body{padding:0 24px 28px}
+  .sheet-head{display:flex;gap:18px;margin-top:-64px;position:relative;align-items:flex-end}
+  .sheet-head img.poster{
+    width:118px;aspect-ratio:5/7;object-fit:cover;border-radius:14px;flex:none;
+    border:3px solid #fff;box-shadow:0 14px 30px rgba(11,42,107,.3);background:var(--sky);
+  }
+  .sheet-head h3{margin:0 0 5px;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.18}
+  .sheet-head .alt{color:var(--muted);font-weight:600;font-size:14px}
+  .sheet-stats{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:22px 0;
+  }
+  .stat{background:var(--sky);border-radius:14px;padding:12px 14px}
+  .stat b{display:block;font-size:17px;font-weight:800;color:var(--blue-deep)}
+  .stat span{font-size:12px;font-weight:700;color:var(--muted)}
+  .sheet h4{margin:20px 0 8px;font-size:15px;font-weight:800}
+  .sheet .syn{margin:0;color:#33456b;line-height:1.75;font-size:15px;white-space:pre-line}
+  .sheet .genres span{font-size:12.5px;padding:5px 12px}
+  .sheet-actions{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
+  .sheet-actions a{
+    display:inline-flex;align-items:center;min-height:46px;padding:0 24px;border-radius:999px;
+    background:var(--blue);color:#fff;font-weight:800;font-size:15px;text-decoration:none;
+  }
+  .sheet-actions a:hover{background:var(--blue-dark)}
+  .sheet-actions button{
+    min-height:46px;padding:0 24px;border-radius:999px;border:1.5px solid var(--sky2);
+    background:#fff;color:var(--blue-dark);font-weight:800;font-size:15px;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--line);background:#fff;margin-top:10px}
+  .footer-in{padding:26px 0 34px;color:var(--muted);font-size:13.5px;line-height:1.7}
+  .footer-in b{color:var(--ink)}
+  .footer-in a{font-weight:700;text-decoration:none}
+  .footer-in a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <a class="brand" href="#" id="brandHome" aria-label="Portal Manga — ke beranda">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </span>
+      <span><b>Portal <span>Manga</span></b><small>oleh Bintang Scholz</small></span>
+    </a>
+    <div class="header-spacer"></div>
+    <button class="btn-refresh" id="btnRefresh" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      Perbarui
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Jelajahi manga favoritmu</h1>
+    <p>Manga populer, yang lagi trending, sampai per genre — lengkap dengan cover, rating, dan sinopsisnya. Datanya ditarik otomatis dari API setiap halaman dibuka.</p>
+    <form class="searchbar" id="searchForm" role="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchInput" type="search" placeholder="Cari judul manga… mis. One Piece" autocomplete="off" enterkeyhint="search" aria-label="Cari judul manga" />
+      <button class="search-clear" id="searchClear" type="button" aria-label="Hapus pencarian">×</button>
+      <button class="search-go" type="submit">Cari</button>
+    </form>
+    <div class="hero-hints">
+      <span>Populer dicari:</span>
+      <button class="hint-chip" type="button" data-q="Solo Leveling">Solo Leveling</button>
+      <button class="hint-chip" type="button" data-q="Jujutsu Kaisen">Jujutsu Kaisen</button>
+      <button class="hint-chip" type="button" data-q="One Piece">One Piece</button>
+      <button class="hint-chip" type="button" data-q="Chainsaw Man">Chainsaw Man</button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <nav class="chips" id="chips" aria-label="Kategori manga"></nav>
+
+  <div class="toolbar">
+    <h2 id="sectionTitle">Paling Populer</h2>
+    <span class="result-info" id="resultInfo"></span>
+    <div class="spacer"></div>
+    <label class="sortbox">Urutkan
+      <select id="sortSelect" aria-label="Urutkan manga">
+        <option value="-userCount">Paling Populer</option>
+        <option value="-averageRating">Rating Tertinggi</option>
+        <option value="-favoritesCount">Paling Difavoritkan</option>
+        <option value="-startDate">Terbaru Rilis</option>
+      </select>
+    </label>
+  </div>
+
+  <button class="featured" id="featured" type="button" aria-label="Manga sorotan, klik untuk detail"></button>
+
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <div id="stateBox"></div>
+
+  <div class="loadmore">
+    <button class="btn-more" id="btnMore" type="button" hidden>Muat Manga Lainnya</button>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footer-in">
+    <b>Portal Manga</b> — katalog manga otomatis dari API publik.<br />
+    Sumber data: <a href="https://kitsu.io" target="_blank" rel="noopener">Kitsu API</a> (kitsu.io) — judul, cover, rating, genre, dan sinopsis berasal dari database Kitsu. Klik manga untuk melihat detailnya, atau buka halaman aslinya di Kitsu.
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var API = "https://kitsu.io/api/edge";
+  var PAGE = 24;
+
+  var CATEGORIES = [
+    {key:"popular",  label:"Paling Populer", type:"list"},
+    {key:"trending", label:"Trending",       type:"trending"},
+    {key:"action",   label:"Action",         type:"genre"},
+    {key:"adventure",label:"Adventure",      type:"genre"},
+    {key:"romance",  label:"Romance",        type:"genre"},
+    {key:"comedy",   label:"Comedy",         type:"genre"},
+    {key:"drama",    label:"Drama",          type:"genre"},
+    {key:"fantasy",  label:"Fantasy",        type:"genre"},
+    {key:"horror",   label:"Horror",         type:"genre"},
+    {key:"mystery",  label:"Mystery",        type:"genre"},
+    {key:"slice-of-life", label:"Slice of Life", type:"genre"},
+    {key:"science-fiction", label:"Sci-Fi",   type:"genre"},
+    {key:"shounen",  label:"Shounen",        type:"genre"},
+    {key:"seinen",   label:"Seinen",         type:"genre"},
+    {key:"shoujo",   label:"Shoujo",         type:"genre"}
+  ];
+
+  var state = {
+    mode: "popular",       // popular | trending | genre | search
+    genre: null,
+    query: "",
+    sort: "-userCount",
+    offset: 0,
+    total: null,
+    loading: false,
+    items: {}              // id -> manga (buat modal)
+  };
+
+  var grid = document.getElementById("grid");
+  var stateBox = document.getElementById("stateBox");
+  var chipsBox = document.getElementById("chips");
+  var titleEl = document.getElementById("sectionTitle");
+  var infoEl = document.getElementById("resultInfo");
+  var sortSelect = document.getElementById("sortSelect");
+  var btnMore = document.getElementById("btnMore");
+  var btnRefresh = document.getElementById("btnRefresh");
+  var featuredEl = document.getElementById("featured");
+  var searchForm = document.getElementById("searchForm");
+  var searchInput = document.getElementById("searchInput");
+  var searchClear = document.getElementById("searchClear");
+  var overlay = document.getElementById("overlay");
+  var sheet = document.getElementById("sheet");
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function fmtNum(n){
+    if(n == null) return null;
+    return Number(n).toLocaleString("id-ID");
+  }
+  var STATUS = {current:"Ongoing", finished:"Tamat", tba:"Segera", unreleased:"Belum Rilis", upcoming:"Segera"};
+  var TYPE = {manga:"Manga", manhwa:"Manhwa", manhua:"Manhua", novel:"Novel", oel:"OEL", doujin:"Doujin"};
+
+  /* ---------- Chips ---------- */
+  CATEGORIES.forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (c.key === "popular" ? " active" : "");
+    b.textContent = c.label;
+    b.dataset.key = c.key;
+    b.addEventListener("click", function(){
+      clearSearch(false);
+      if(c.type === "genre"){ state.mode = "genre"; state.genre = c; }
+      else { state.mode = c.type === "trending" ? "trending" : "popular"; state.genre = null; }
+      setActiveChip(c.key);
+      titleEl.textContent = c.type === "trending" ? "Lagi Trending" : c.label;
+      load(true);
+    });
+    chipsBox.appendChild(b);
+  });
+  function setActiveChip(key){
+    var chips = chipsBox.querySelectorAll(".chip");
+    for(var i=0;i<chips.length;i++) chips[i].classList.toggle("active", chips[i].dataset.key === key);
+  }
+
+  /* ---------- URL API ---------- */
+  function buildUrl(){
+    if(state.mode === "trending"){
+      return API + "/trending/manga?limit=20&include=categories";
+    }
+    var p = ["page[limit]=" + PAGE, "page[offset]=" + state.offset, "include=categories"];
+    if(state.mode === "search"){
+      p.push("filter[text]=" + encodeURIComponent(state.query));
+    } else {
+      if(state.mode === "genre") p.push("filter[categories]=" + encodeURIComponent(state.genre.key));
+      p.push("sort=" + encodeURIComponent(state.sort));
+    }
+    return API + "/manga?" + p.join("&");
+  }
+
+  function fetchJson(url){
+    return fetch(url, {headers:{"Accept":"application/vnd.api+json"}}).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  /* ---------- Normalisasi data ---------- */
+  function normalize(payload){
+    var catNames = {};
+    (payload.included || []).forEach(function(inc){
+      if(inc.type === "categories") catNames[inc.id] = inc.attributes.title;
+    });
+    var out = [];
+    (payload.data || []).forEach(function(m){
+      var a = m.attributes || {};
+      if(a.ageRating === "R18") return; // lewati konten dewasa
+      var cats = [];
+      var rel = m.relationships && m.relationships.categories && m.relationships.categories.data;
+      if(rel) rel.forEach(function(r){ if(catNames[r.id]) cats.push(catNames[r.id]); });
+      var title = a.canonicalTitle || (a.titles && (a.titles.en || a.titles.en_jp)) || "Tanpa Judul";
+      var alt = a.titles && a.titles.en && a.titles.en !== title ? a.titles.en : "";
+      var poster = a.posterImage && (a.posterImage.medium || a.posterImage.small || a.posterImage.large || a.posterImage.original);
+      var cover = a.coverImage && (a.coverImage.small || a.coverImage.large || a.coverImage.original);
+      var item = {
+        id: m.id,
+        slug: a.slug,
+        title: title,
+        alt: alt,
+        poster: poster || "",
+        cover: cover || "",
+        rating: a.averageRating ? (parseFloat(a.averageRating) / 10) : null,
+        status: STATUS[a.status] || a.status || "",
+        ongoing: a.status === "current",
+        type: TYPE[a.mangaType] || TYPE[a.subtype] || "Manga",
+        chapters: a.chapterCount,
+        volumes: a.volumeCount,
+        year: a.startDate ? String(a.startDate).slice(0,4) : "",
+        synopsis: (a.synopsis || a.description || "").trim(),
+        genres: cats.slice(0, 6),
+        readers: a.userCount,
+        popularityRank: a.popularityRank,
+        ratingRank: a.ratingRank
+      };
+      state.items[item.id] = item;
+      out.push(item);
+    });
+    return out;
+  }
+
+  /* ---------- Render ---------- */
+  var STAR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.45l-5.8 3.05 1.1-6.47L2.6 9.45l6.5-.95z"/></svg>';
+
+  function cardHtml(m){
+    var meta = [m.year, m.type].filter(Boolean).join(" · ");
+    var genres = m.genres.slice(0,3).map(function(g){ return "<span>" + esc(g) + "</span>"; }).join("");
+    return '<button class="card" type="button" data-id="' + esc(m.id) + '" aria-label="Detail ' + esc(m.title) + '">' +
+      '<span class="thumb">' +
+        (m.poster ? '<img src="' + esc(m.poster) + '" alt="Cover ' + esc(m.title) + '" loading="lazy" />' : "") +
+        (m.status ? '<span class="badge-status' + (m.ongoing ? " ongoing" : "") + '">' + esc(m.status) + "</span>" : "") +
+        '<span class="badge-type">' + esc(m.type) + "</span>" +
+      "</span>" +
+      '<span class="card-body">' +
+        "<h3>" + esc(m.title) + "</h3>" +
+        (meta ? '<span class="sub">' + esc(meta) + "</span>" : "") +
+        (genres ? '<span class="genres">' + genres + "</span>" : "") +
+        '<span class="row">' +
+          (m.rating ? '<span class="rating">' + STAR + m.rating.toFixed(1) + "</span>" : '<span class="chapters">Belum ada rating</span>') +
+          (m.chapters ? '<span class="chapters">' + fmtNum(m.chapters) + " chapter</span>" : "") +
+        "</span>" +
+      "</span>" +
+    "</button>";
+  }
+
+  function renderFeatured(m, tagText){
+    if(!m){ featuredEl.className = "featured"; featuredEl.innerHTML = ""; return; }
+    featuredEl.dataset.id = m.id;
+    featuredEl.className = "featured show";
+    featuredEl.innerHTML =
+      (m.cover ? '<img class="bg" src="' + esc(m.cover) + '" alt="" />' : "") +
+      '<span class="veil"></span>' +
+      '<span class="featured-in">' +
+        (m.poster ? '<img class="poster" src="' + esc(m.poster) + '" alt="Cover ' + esc(m.title) + '" />' : "") +
+        "<span>" +
+          '<span class="tag">' + esc(tagText) + "</span>" +
+          "<h3>" + esc(m.title) + "</h3>" +
+          '<div class="meta">' +
+            (m.rating ? "★ " + m.rating.toFixed(1) + " &nbsp;·&nbsp; " : "") +
+            esc([m.status, m.year, m.chapters ? fmtNum(m.chapters) + " chapter" : ""].filter(Boolean).join(" · ")) +
+          "</div>" +
+          (m.synopsis ? '<p class="syn">' + esc(m.synopsis) + "</p>" : "") +
+        "</span>" +
+      "</span>";
+  }
+
+  function skeletons(n){
+    var h = "";
+    for(var i=0;i<n;i++) h += '<div class="skeleton"><div class="sk-thumb"></div><div class="sk-line"></div><div class="sk-line short"></div></div>';
+    return h;
+  }
+
+  function showState(html){ stateBox.innerHTML = html; }
+  function clearState(){ stateBox.innerHTML = ""; }
+
+  function updateInfo(shownCount){
+    if(state.mode === "search"){
+      infoEl.textContent = state.total != null
+        ? fmtNum(state.total) + " hasil untuk “" + state.query + "”"
+        : "";
+    } else if(state.mode === "trending"){
+      infoEl.textContent = shownCount + " manga trending saat ini";
+    } else if(state.total != null){
+      infoEl.textContent = fmtNum(state.total) + " manga";
+    } else infoEl.textContent = "";
+    sortSelect.disabled = (state.mode === "search" || state.mode === "trending");
+  }
+
+  /* ---------- Muat data ---------- */
+  function load(reset){
+    if(state.loading) return;
+    state.loading = true;
+    if(reset){
+      state.offset = 0;
+      state.total = null;
+      grid.innerHTML = skeletons(12);
+      renderFeatured(null);
+      btnMore.hidden = true;
+    } else {
+      btnMore.disabled = true;
+      btnMore.textContent = "Memuat…";
+    }
+    clearState();
+
+    fetchJson(buildUrl()).then(function(payload){
+      var items = normalize(payload);
+      state.total = payload.meta && typeof payload.meta.count === "number" ? payload.meta.count : null;
+
+      var showFeatured = reset && (state.mode === "popular" || state.mode === "trending") && items.length > 4;
+      var gridItems = items;
+      if(showFeatured){
+        renderFeatured(items[0], state.mode === "trending" ? "TRENDING #1" : "SOROTAN UTAMA");
+        gridItems = items.slice(1);
+      }
+
+      if(reset){
+        grid.innerHTML = gridItems.map(cardHtml).join("");
+        if(!items.length){
+          grid.innerHTML = "";
+          showState(
+            '<div class="state"><h3>Tidak ketemu</h3>' +
+            "<p>" + (state.mode === "search"
+              ? "Tidak ada manga yang cocok dengan “" + esc(state.query) + "”. Coba kata kunci lain, misalnya judul bahasa Inggris atau romajinya."
+              : "Belum ada manga di kategori ini.") + "</p>" +
+            '<button class="btn-primary" type="button" id="stateReset">Lihat Manga Populer</button></div>'
+          );
+          var rb = document.getElementById("stateReset");
+          if(rb) rb.addEventListener("click", goHome);
+        }
+      } else {
+        grid.insertAdjacentHTML("beforeend", gridItems.map(cardHtml).join(""));
+      }
+
+      state.offset += PAGE;
+      var hasMore = state.mode !== "trending" && state.total != null && state.offset < state.total && items.length > 0;
+      btnMore.hidden = !hasMore;
+      btnMore.disabled = false;
+      btnMore.textContent = "Muat Manga Lainnya";
+      updateInfo(grid.querySelectorAll(".card").length + (showFeatured ? 1 : 0));
+    }).catch(function(){
+      if(reset){
+        grid.innerHTML = "";
+        renderFeatured(null);
+        infoEl.textContent = "";
+        showState(
+          '<div class="state"><h3>Gagal memuat manga</h3>' +
+          "<p>Koneksi ke API lagi bermasalah. Cek internetmu, lalu coba lagi ya.</p>" +
+          '<button class="btn-primary" type="button" id="stateRetry">Coba Lagi</button></div>'
+        );
+        var rt = document.getElementById("stateRetry");
+        if(rt) rt.addEventListener("click", function(){ load(true); });
+      } else {
+        btnMore.disabled = false;
+        btnMore.textContent = "Gagal memuat — coba lagi";
+      }
+    }).then(function(){
+      state.loading = false;
+      btnRefresh.classList.remove("spinning");
+    });
+  }
+
+  /* ---------- Search ---------- */
+  var debounce = null;
+  function doSearch(q){
+    q = (q || "").trim();
+    if(!q){ goHome(); return; }
+    state.mode = "search";
+    state.query = q;
+    state.genre = null;
+    setActiveChip("");
+    titleEl.textContent = "Hasil Pencarian";
+    load(true);
+  }
+  function clearSearch(reloadHome){
+    searchInput.value = "";
+    searchClear.classList.remove("show");
+    if(reloadHome) goHome();
+  }
+  function goHome(){
+    clearSearch(false);
+    state.mode = "popular";
+    state.genre = null;
+    state.query = "";
+    setActiveChip("popular");
+    titleEl.textContent = "Paling Populer";
+    load(true);
+  }
+  searchForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    clearTimeout(debounce);
+    doSearch(searchInput.value);
+  });
+  searchInput.addEventListener("input", function(){
+    searchClear.classList.toggle("show", !!searchInput.value);
+    clearTimeout(debounce);
+    var q = searchInput.value.trim();
+    if(q.length >= 2){
+      debounce = setTimeout(function(){ doSearch(q); }, 550);
+    } else if(q.length === 0 && state.mode === "search"){
+      debounce = setTimeout(goHome, 350);
+    }
+  });
+  searchClear.addEventListener("click", function(){
+    clearSearch(true);
+    searchInput.focus();
+  });
+  var hints = document.querySelectorAll(".hint-chip");
+  for(var i=0;i<hints.length;i++){
+    hints[i].addEventListener("click", function(){
+      searchInput.value = this.dataset.q;
+      searchClear.classList.add("show");
+      doSearch(this.dataset.q);
+    });
+  }
+
+  /* ---------- Kontrol lain ---------- */
+  sortSelect.addEventListener("change", function(){
+    state.sort = sortSelect.value;
+    if(state.mode === "popular"){
+      var labels = {"-userCount":"Paling Populer","-averageRating":"Rating Tertinggi","-favoritesCount":"Paling Difavoritkan","-startDate":"Terbaru Rilis"};
+      titleEl.textContent = labels[state.sort] || "Paling Populer";
+    }
+    load(true);
+  });
+  btnMore.addEventListener("click", function(){ load(false); });
+  btnRefresh.addEventListener("click", function(){
+    btnRefresh.classList.add("spinning");
+    load(true);
+  });
+  document.getElementById("brandHome").addEventListener("click", function(e){
+    e.preventDefault();
+    goHome();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  /* ---------- Modal detail ---------- */
+  function openDetail(id){
+    var m = state.items[id];
+    if(!m) return;
+    var stats = "";
+    if(m.rating) stats += '<div class="stat"><b>★ ' + m.rating.toFixed(1) + "</b><span>Rating</span></div>";
+    if(m.status) stats += '<div class="stat"><b>' + esc(m.status) + "</b><span>Status</span></div>";
+    if(m.chapters) stats += '<div class="stat"><b>' + fmtNum(m.chapters) + "</b><span>Chapter</span></div>";
+    if(m.volumes) stats += '<div class="stat"><b>' + fmtNum(m.volumes) + "</b><span>Volume</span></div>";
+    if(m.year) stats += '<div class="stat"><b>' + esc(m.year) + "</b><span>Tahun Rilis</span></div>";
+    if(m.readers) stats += '<div class="stat"><b>' + fmtNum(m.readers) + "</b><span>Pembaca</span></div>";
+    if(m.popularityRank) stats += '<div class="stat"><b>#' + fmtNum(m.popularityRank) + "</b><span>Rank Populer</span></div>";
+
+    sheet.innerHTML =
+      '<div class="sheet-banner">' +
+        (m.cover ? '<img src="' + esc(m.cover) + '" alt="" />' : "") +
+        '<span class="veil"></span>' +
+        '<button class="sheet-close" type="button" id="sheetClose" aria-label="Tutup detail">×</button>' +
+      "</div>" +
+      '<div class="sheet-body">' +
+        '<div class="sheet-head">' +
+          (m.poster ? '<img class="poster" src="' + esc(m.poster) + '" alt="Cover ' + esc(m.title) + '" />' : "") +
+          "<div><h3 id=\"sheetTitle\">" + esc(m.title) + "</h3>" +
+          (m.alt ? '<div class="alt">' + esc(m.alt) + "</div>" : "") +
+          '<div class="alt">' + esc(m.type) + (m.genres.length ? " · " + esc(m.genres.slice(0,3).join(", ")) : "") + "</div></div>" +
+        "</div>" +
+        (stats ? '<div class="sheet-stats">' + stats + "</div>" : "") +
+        (m.genres.length ? "<h4>Genre</h4>" + '<div class="genres">' + m.genres.map(function(g){return "<span>" + esc(g) + "</span>";}).join("") + "</div>" : "") +
+        (m.synopsis ? "<h4>Sinopsis</h4>" + '<p class="syn">' + esc(m.synopsis) + "</p>" : "") +
+        '<div class="sheet-actions">' +
+          (m.slug ? '<a href="https://kitsu.io/manga/' + esc(m.slug) + '" target="_blank" rel="noopener">Lihat di Kitsu</a>' : "") +
+          '<button type="button" id="sheetBack">Kembali</button>' +
+        "</div>" +
+      "</div>";
+    overlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+    document.getElementById("sheetClose").addEventListener("click", closeDetail);
+    document.getElementById("sheetBack").addEventListener("click", closeDetail);
+  }
+  function closeDetail(){
+    overlay.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+  overlay.addEventListener("click", function(e){ if(e.target === overlay) closeDetail(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeDetail(); });
+
+  grid.addEventListener("click", function(e){
+    var card = e.target.closest ? e.target.closest(".card") : null;
+    if(card) openDetail(card.dataset.id);
+  });
+  featuredEl.addEventListener("click", function(){
+    if(featuredEl.dataset.id) openDetail(featuredEl.dataset.id);
+  });
+
+  /* ---------- Mulai ---------- */
+  load(true);
+})();
+</script>
+</body>
+</html>
