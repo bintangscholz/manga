@@ -328,7 +328,10 @@
 (function(){
   "use strict";
   var API = "https://kitsu.io/api/edge";
-  var PAGE = 24;
+  var API_ALT = "https://kitsu.app/api/edge";
+  // Kitsu menolak page[limit] di atas 20 dengan HTTP 400
+  // ("Limit exceeds maximum page size of 20"), jadi jangan dinaikkan.
+  var PAGE = 20;
 
   var CATEGORIES = [
     {key:"popular",  label:"Paling Populer", type:"list"},
@@ -413,20 +416,40 @@
     if(state.mode === "trending"){
       return API + "/trending/manga?limit=20&include=categories";
     }
-    var p = ["page[limit]=" + PAGE, "page[offset]=" + state.offset, "include=categories"];
+    var p = ["page%5Blimit%5D=" + PAGE, "page%5Boffset%5D=" + state.offset, "include=categories"];
     if(state.mode === "search"){
-      p.push("filter[text]=" + encodeURIComponent(state.query));
+      p.push("filter%5Btext%5D=" + encodeURIComponent(state.query));
     } else {
-      if(state.mode === "genre") p.push("filter[categories]=" + encodeURIComponent(state.genre.key));
+      if(state.mode === "genre") p.push("filter%5Bcategories%5D=" + encodeURIComponent(state.genre.key));
       p.push("sort=" + encodeURIComponent(state.sort));
     }
     return API + "/manga?" + p.join("&");
   }
 
-  function fetchJson(url){
-    return fetch(url, {headers:{"Accept":"application/vnd.api+json"}}).then(function(r){
+  function fetchOnce(url){
+    var opts = {method:"GET", credentials:"omit"};
+    var timer = null;
+    if(window.AbortController){
+      var ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function(){ ctrl.abort(); }, 15000);
+    }
+    // Tanpa header khusus supaya request-nya sederhana (tanpa preflight CORS).
+    return fetch(url, opts).then(function(r){
+      if(timer) clearTimeout(timer);
       if(!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
+    }, function(err){
+      if(timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  function fetchJson(url){
+    return fetchOnce(url).catch(function(){
+      // Domain utama gagal (jaringan/DNS memblokir): coba domain resmi satunya.
+      var alt = url.replace(API, API_ALT);
+      if(alt === url) throw new Error("API tidak terjangkau");
+      return fetchOnce(alt);
     });
   }
 
