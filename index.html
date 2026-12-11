@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="description" content="Portal Manga — jelajahi manga populer, trending, dan per genre, lengkap dengan rating dan sinopsis. Data otomatis dari API publik." />
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="data:," />
 <title>Portal Manga</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -86,22 +86,6 @@
     background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:13px;
   }
   .hint-chip:hover{background:rgba(255,255,255,.25)}
-
-  /* ---------- Iklan ---------- */
-  .ad-box{
-    margin-top:20px;padding:14px 14px 16px;border:1px solid var(--line);border-radius:var(--radius);
-    background:var(--card);text-align:center;
-  }
-  .ad-label{margin:0 0 12px;font-size:12px;font-weight:700;color:var(--muted)}
-  .ad-slot{display:flex;justify-content:center;max-width:100%;overflow:hidden}
-  .ad-slot iframe{max-width:100%;border:0}
-  .ad-links{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-  .ad-links a{
-    display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;
-    border:1.5px solid var(--steel);background:var(--card-2);color:var(--silver);
-    font-weight:800;font-size:14px;text-decoration:none;
-  }
-  .ad-links a:hover{background:var(--navy-2);color:#fff}
 
   /* ---------- Chips kategori ---------- */
   .chips{display:flex;gap:8px;overflow-x:auto;padding:20px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -303,26 +287,6 @@
 </section>
 
 <main class="wrap">
-  <section class="ad-box" aria-label="Iklan">
-    <p class="ad-label">Iklan &bull; Sponsor</p>
-    <div class="ad-slot">
-      <script>
-        atOptions = {
-          'key' : 'dec92f7efc46c340c7cae80e13ad1e9a',
-          'format' : 'iframe',
-          'height' : 250,
-          'width' : 300,
-          'params' : {}
-        };
-      </script>
-      <script data-cfasync="false" src="https://carwheelcn.com/22/dec92f7efc46c340c7cae80e13ad1e9a"></script>
-    </div>
-    <div class="ad-links">
-      <a href="https://asiafilm.org/4/7ff606158ca105b26cf0b7dfb277ec90" target="_blank" rel="sponsored noopener">Penawaran Sponsor 1</a>
-      <a href="https://apiguinee.org/4/dd7c9aa3f6661c56cf5c75a2836a9617" target="_blank" rel="sponsored noopener">Penawaran Sponsor 2</a>
-    </div>
-  </section>
-
   <nav class="chips" id="chips" aria-label="Kategori manga"></nav>
 
   <div class="toolbar">
